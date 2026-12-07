@@ -4,14 +4,15 @@ from heapq import merge
 def merge_sort2(m): 
     """Sort list, using two part merge sort""" 
     if len(m) <= 1: 
-        return m 
+        return m
 
     # Determine the pivot point 
-    middle = len(m) // 2 
+    middle = len(m) // 2
 
     # Split the list at the pivot 
     left = m[:middle] 
     right = m[middle:] 
+
 
     # Sort recursively 
     right = merge_sort2(right) 
@@ -34,13 +35,14 @@ def merge_sort4(m):
     first = m[:leftMiddle] 
     second = m[leftMiddle:middle] 
     third = m[middle:rightMiddle] 
-    last = m[rightMiddle:] 
+    fourth = m[rightMiddle:] 
+
 
     # Sort recursively 
     first = merge_sort4(first) 
     second = merge_sort4(second) 
     third = merge_sort4(third) 
-    last = merge_sort4(last) 
+    fourth = merge_sort4(fourth) 
 
     # Merge and return 
-    return list(merge(first, second, third, last))
+    return list(merge(first,second, third, fourth))
