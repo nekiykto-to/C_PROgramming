@@ -18,7 +18,7 @@ void bubble_sort(int size, int arr[size]) {
 }
 
 int main() {
-    int arr[N] = {4, 2, 0, -11};
+    int arr[N] = {4, 2, -11, 0};
 
     printf("Массив до сортировки:\n");
     for (int i = 0; i < N; i++) {
