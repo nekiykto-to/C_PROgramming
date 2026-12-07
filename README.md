@@ -45,6 +45,8 @@
 
 ![Alt text](image-11.png)
 
+## 3 часть - оценкк 5
+
 - В итоге:
 
 ![Alt text](image-12.png)
