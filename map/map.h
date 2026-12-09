@@ -3,6 +3,11 @@
 #include "enemies/enemies.h"
 #include "player/player.h"
 
+enum map_flags {
+    SPACE_FLAG,
+    WALL_FLAG
+};
+
 typedef struct Point {
     int x;
     int y;
@@ -22,8 +27,6 @@ typedef struct LevelMap {
     int width;
     int height;
     int **map;
-    int space_flag;
-    int wall_flag;
     MapChars map_chars;
     int floor;
     Player *player;
@@ -35,6 +38,10 @@ typedef struct LevelMap {
     int chests_count;
     int kills_to_go_count;
 } LevelMap;
+
+Point generate_random_point(int width, int height);
+
+void generate_walls(int width, int height, int **map_matrix, int v_count, int h_count);
 
 int generate_map(LevelMap *map, int min_size, int floor, MapChars *map_chars, Player *player);
 

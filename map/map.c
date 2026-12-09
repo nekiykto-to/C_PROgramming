@@ -5,25 +5,99 @@
 #include "map/map.h"
 #include "map/matrix/matrix.h"
 
+Point generate_random_point(int width, int height) {
+    Point point = {
+        .x = rand() % width,
+        .y = rand() % height
+    };
+
+    return point;
+}
+
+void generate_walls(int width, int height, int **map_matrix, int v_count, int h_count) {
+    
+    // Внешние стены - на границах карты
+    for (int x = 0; x < width; x++) {
+        map_matrix[0][x] = WALL_FLAG;
+        map_matrix[height - 1][x] = WALL_FLAG;
+    }
+    for (int y = 0; y < height; y++) {
+        map_matrix[y][0] = WALL_FLAG;
+        map_matrix[y][width - 1] = WALL_FLAG;
+    }
+
+    // Внутренние стены - если карта не слишком маленькая
+    if (width < 5 || height < 5) return;
+
+    // Вертикальные стены
+    if (v_count > 0) {
+        int v_interval = (width - 2) / (v_count + 1);
+        // Ставим, только если между стенами есть хотя бы 1 клетка прохода
+        if (v_interval >= 2) {
+            for (int i = 0; i < v_count; i++) {
+                int x = 1 + v_interval * (i + 1);
+                for (int y = 1; y < height - 1; y++) {
+                    map_matrix[y][x] = WALL_FLAG;
+                }
+
+                // Пробиваем проход в случайном месте (не трогая внешние стены)
+                int door_y = 1 + rand() % (height - 2);
+                map_matrix[door_y][x] = SPACE_FLAG;
+            }
+        }
+    }
+
+    // Горизонтальные стены
+    if (h_count > 0) {
+        int h_interval = (height - 2) / (h_count + 1);
+        if (h_interval >= 2) {
+            for (int i = 0; i < h_count; i++) {
+                int y = 1 + h_interval * (i + 1);
+                for (int x = 1; x < width - 1; x++) {
+                    map_matrix[y][x] = WALL_FLAG;
+                }
+
+                // Пробиваем проход (2 соседние клетки, чтобы точно не заперло на перекрёстке!!!)
+                // -2 из-за граничных стен и ещё -1 из-за того, что будем делать +1 для второй клетки прохода
+                int door_x = 1 + rand() % (width - 3);
+                map_matrix[y][door_x] = SPACE_FLAG;
+                map_matrix[y][door_x + 1] = SPACE_FLAG;
+            }
+        }
+    }
+}
 
 int generate_map(LevelMap *map, int min_size, int floor, MapChars *map_chars, Player *player) {
-    map->map = generate_matrix((unsigned int) height, (unsigned int) width);
-    if (map->map == NULL) return 1;
+    if (min_size < 5) min_size = 5;
+    if (floor < 0) floor = 0;
 
     map->width = min_size * 2 + (rand() % (min_size / 5 * floor + 1));
     map->height = min_size + (rand() % (min_size / 10 * floor + 1));
 
-    map->map_chars = map_chars;
-    map->space_flag = SPACE_FLAG;
-    map->wall_flag = WALL_FLAG;
+    map->map = generate_matrix((unsigned int) map->width, (unsigned int) map->height);
+    if (map->map == NULL) return 1;
+
+    int v_walls_count = map->width / 5 - 1;
+    int h_walls_count = map->height / 5 - 1;
+
+    generate_walls(map->width, map->height, map->map, v_walls_count, h_walls_count);
+
+    map->map_chars = *map_chars;
     map->floor = floor;
     map->kills_to_go_count = 2 + floor;
 
     map->enemies_count = map->kills_to_go_count + min_size / 3 + floor;
-    map->chests_count = floor;
+    map->chests_count = floor + 1;
 
-    map->spawn
-    map->exit
+    map->spawn = generate_random_point(map->width, map->height);
+    while (map->map[map->spawn.y][map->spawn.x] == WALL_FLAG) {
+        map->spawn = generate_random_point(map->width, map->height);
+    }
+
+    map->exit = generate_random_point(map->width, map->height);
+    while (map->map[map->exit.y][map->exit.x] == WALL_FLAG || (map->exit.x == map->spawn.x && map->exit.y == map->spawn.y)) {
+        map->exit = generate_random_point(map->width, map->height);
+    }
 
     map->player; // !!! <-- Player из player/player.h
     map->enemies; // !!!
