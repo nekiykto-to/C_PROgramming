@@ -29,7 +29,7 @@ typedef struct LevelMap {
     int **map;
     MapChars map_chars;
     int floor;
-    Player *player;
+    Player player;
     Enemy *enemies; // указатель на первый элемент динамического массива, элементы которого - Enemy
     int enemies_count;
     Point spawn;
