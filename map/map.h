@@ -45,6 +45,8 @@ void generate_walls(int width, int height, int **map_matrix, int v_count, int h_
 
 int generate_map(LevelMap *map, int min_size, int floor, MapChars *map_chars, Player *player);
 
+Chest *generate_chests_arr(int chests_count, int map_width, int map_height);
+
 void show_map(LevelMap *map);
 
 void free_map(LevelMap *map);
