@@ -15,6 +15,38 @@ Point generate_random_point(int width, int height) {
     return point;
 }
 
+int is_points_equal(Point *p1, Point *p2) {
+    return p1->x == p2->x && p1->y == p2->y;
+}
+
+int is_empty_point(LevelMap *map, Point *point) {
+    if (
+        point->x < 0 || point->x >= map->width ||
+        point->y < 0 || point->y >= map->height
+    ) return 0;
+
+    if (
+        map->map[point->y][point->x] == WALL_FLAG ||
+        is_points_equal(&map->player.position, point) ||
+        is_points_equal(&map->exit, point) ||
+        is_points_equal(&map->spawn, point)
+    ) return 0;
+
+    if (map->enemies != NULL) {
+        for (int i = 0; i < map->enemies_count; i++) {
+            if (is_points_equal(&map->enemies[i].position, point)) return 0;
+        }
+    }
+
+    if (map->chests != NULL) {
+        for (int i = 0; i < map->chests_count; i++) {
+            if (is_points_equal(&map->chests[i].position, point)) return 0;
+        }
+    }
+
+    return 1;
+}
+
 void generate_walls(int width, int height, int **map_matrix, int v_count, int h_count) {
     
     // Внешние стены - на границах карты
@@ -68,7 +100,7 @@ void generate_walls(int width, int height, int **map_matrix, int v_count, int h_
     }
 }
 
-int generate_map(LevelMap *map, int min_size, int floor, MapChars *map_chars, Player *player) {
+int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     if (min_size < 5) min_size = 5;
     if (floor < 1) floor = 1;
 
@@ -83,7 +115,6 @@ int generate_map(LevelMap *map, int min_size, int floor, MapChars *map_chars, Pl
 
     generate_walls(map->width, map->height, map->map, v_walls_count, h_walls_count);
 
-    map->map_chars = *map_chars;
     map->floor = floor;
     map->kills_to_go_count = 2 + floor;
 
@@ -103,9 +134,40 @@ int generate_map(LevelMap *map, int min_size, int floor, MapChars *map_chars, Pl
     map->player = *player;
     map->player.position = map->spawn;
 
-    map->enemies = generate_enemies_arr(map->enemies_count, map->width, map->height);
-    map->chests = generate_chests_arr(map->chests_count, map->width, map->height);
+    if (generate_chests_arr(map) != 0) return 1;
+
+    // generate_enemies_arr() не написана!
+    if (generate_enemies_arr(map) != 0) return 1;
 
     return 0;
 
+}
+
+int generate_chests_arr(LevelMap *map) {
+    int chests_count = map->chests_count;
+
+    if (chests_count <= 0) {
+        map->chests = NULL;
+        return 1;
+    }
+
+    /*
+    При использовании calloc там будут лежать нули!
+    то есть изначально все сундуки будут находиться в позиции (0, 0), а там стены!
+    -> из-за этого всё будет ок!
+    */
+    map->chests = calloc(chests_count, sizeof(Chest));
+    if (map->chests == NULL) return 1;
+
+    for (int i = 0; i < chests_count; i++) {
+        Point position = generate_random_point(map->width, map->height);
+        while (!is_empty_point(map, &position)) {
+            position = generate_random_point(map->width, map->height);
+        }
+
+        // Компилятор уже знает, что map->chests - это указатель на Chest
+        map->chests[i].position = position; 
+    }
+
+    return 0;
 }
