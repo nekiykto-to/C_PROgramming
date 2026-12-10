@@ -1,7 +1,7 @@
 CC = gcc
 # -fsanitize=address может немного замедлять программу -> убрать его в конце
 CFLAGS = -Wall -Wextra -g -fsanitize=address -I.
-SRC = main.c map/map.c enemies/enemies.c
+SRC = main.c messages/messages.c
 OUT = main
 
 build:
