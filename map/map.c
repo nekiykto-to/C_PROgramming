@@ -69,7 +69,7 @@ void generate_walls(int width, int height, int **map_matrix, int v_count, int h_
 
 int generate_map(LevelMap *map, int min_size, int floor, MapChars *map_chars, Player *player) {
     if (min_size < 5) min_size = 5;
-    if (floor < 0) floor = 0;
+    if (floor < 1) floor = 1;
 
     map->width = min_size * 2 + (rand() % (min_size / 5 * floor + 1));
     map->height = min_size + (rand() % (min_size / 10 * floor + 1));
